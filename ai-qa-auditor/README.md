@@ -21,11 +21,11 @@ Built with Python, Streamlit, and [Ollama](https://ollama.com/) (local LLM) usin
 
 **Security review** — flags input validation risks, injection vulnerabilities, auth gaps, data exposure concerns.
 
-**Automated test case generation** — generates an exact number of pytest cases; the count is verified with Python's `ast` module, and a low temperature keeps output deterministic.
+**Automated test case generation** — generates an exact number of pytest cases; the count is verified with Python's `ast` module, and a low temperature (0.2) reduces randomness. Output is not guaranteed to be identical between runs.
 
 **Manual test scenario generation** — real-world QA scenarios, negative flows, business-logic checks.
 
-**Architecture** — modular service layer, JSON-schema validation, retry mechanism, structured logging, separated config.
+**Architecture** — modular service layer, required-key validation, retry mechanism, structured logging, separated config.
 
 ## Project structure
 
@@ -76,7 +76,7 @@ Open `http://localhost:8501`.
 1. You submit a feature description or prompt.
 2. The app builds a structured QA instruction for the model.
 3. Ollama returns a structured JSON response.
-4. JSON-schema validation checks the response shape.
+4. The app checks that the required top-level keys are present.
 5. AST validation confirms the exact number of test cases requested.
 6. Results render in a structured Streamlit UI.
 
@@ -88,12 +88,18 @@ Open `http://localhost:8501`.
 
 ## Security considerations
 
-- Low temperature for deterministic output
-- JSON-schema validation on every response
+- Low temperature (0.2) to reduce randomness; output is not guaranteed identical between runs
+- Required-key validation on every response (not full JSON-schema validation)
 - AST-based test-count validation
 - Retry logic for malformed responses
 - Logs kept for an audit trail
-- System-prompt design intended to resist prompt injection
+- The system prompt asks the model to follow its rules; resistance to prompt injection is untested
+
+## Known limitations
+
+- Generated pytest cases are not executed. Run them yourself before relying on them.
+- The security review is the model's output, not a security scanner's.
+- Prompt-injection resistance has not been tested.
 
 ## Roadmap
 
